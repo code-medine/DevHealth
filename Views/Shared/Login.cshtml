@@ -1,0 +1,554 @@
+@{
+    ViewData["Title"] = "Hasta ve Doktor Girişi - DevHealth";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-[#E8DFC8] text-[#1D352B] font-sans antialiased min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+    <!-- Canlı Renkli Arka Plan Katmanları -->
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-20 -left-20 w-[28rem] h-[28rem] rounded-full bg-[#3A6B56]/30 blur-3xl"></div>
+        <div class="absolute top-1/4 -right-24 w-[30rem] h-[30rem] rounded-full bg-[#C4743B]/25 blur-3xl"></div>
+        <div class="absolute -bottom-28 left-1/4 w-[32rem] h-[32rem] rounded-full bg-[#234738]/25 blur-3xl"></div>
+    </div>
+
+    <!-- Üst Menü (Canlı Adaçayı / Orman Tonu) -->
+    <nav class="flex items-center justify-between px-6 md:px-10 py-4 bg-gradient-to-r from-[#234738] via-[#2F5A48] to-[#3D6E59] text-[#F7F2E6] border-b-2 border-[#C4743B] sticky top-0 z-20 shadow-md">
+        <a asp-controller="Home" asp-action="Index" class="flex items-center space-x-3.5 group">
+            <!-- Kırmızı Kalp + Beyaz Kalp Atışı Simgesi -->
+            <div class="w-12 h-12 rounded-2xl bg-[#F5EFE0] border-2 border-[#E5B88B] flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DevHealth Kalp Simgesi">
+                    <path d="M18 31.5C18 31.5 4.5 22.4 4.5 12.6C4.5 8.2 7.9 5 12 5C14.6 5 16.9 6.3 18 8.3C19.1 6.3 21.4 5 24 5C28.1 5 31.5 8.2 31.5 12.6C31.5 22.4 18 31.5 18 31.5Z" fill="#DC2626" />
+                    <polyline points="8.5,16.5 13.5,16.5 15.8,11.5 18.8,22 21.3,15.5 23.5,16.5 27.5,16.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div>
+                <span class="text-xl font-extrabold text-[#FFFDF7] block leading-none tracking-tight">DevHealth</span>
+                <span class="text-[10px] font-bold tracking-[0.2em] text-[#F3C892] uppercase mt-1 block">DİJİTAL KLİNİK PORTALI</span>
+            </div>
+        </a>
+
+        <a asp-controller="Home" asp-action="Index"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F5EFE0] hover:bg-[#E7D8B8] text-[#1D352B] text-xs font-extrabold transition shadow-sm">
+            <i class="fa-solid fa-arrow-left text-[#C4743B]"></i>
+            <span>Ana Sayfa</span>
+        </a>
+    </nav>
+
+    <!-- Ana Kart Alanı -->
+    <main class="flex-1 flex items-center justify-center px-4 py-10">
+        <div class="w-full max-w-lg space-y-4">
+
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="bg-[#FADBD4] border border-[#C84B31] text-[#6E1F10] text-xs font-bold rounded-2xl px-4 py-3.5 flex items-center gap-2.5 shadow-sm">
+                    <i class="fa-solid fa-circle-exclamation text-[#C84B31] text-sm"></i>
+                    <span>@ViewBag.ErrorMessage</span>
+                </div>
+            }
+
+            @if (ViewBag.SuccessMessage != null)
+            {
+                <div class="bg-[#D5EAD9] border border-[#2F6B4F] text-[#173B2B] text-xs font-bold rounded-2xl px-4 py-3.5 flex items-center gap-2.5 shadow-sm">
+                    <i class="fa-solid fa-circle-check text-[#2F6B4F] text-sm"></i>
+                    <span>@ViewBag.SuccessMessage</span>
+                </div>
+            }
+
+            <!-- Canlı Krem-Adaçayı Ana Kart -->
+            <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-[2rem] shadow-2xl shadow-[#1D352B]/20 overflow-hidden">
+
+                <!-- Kart Üst Renkli Başlık Bandı -->
+                <div class="bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3E705B] px-8 py-6 text-[#FFFDF7] relative">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C4743B] text-[#FFFDF7] text-[10px] font-extrabold tracking-wider uppercase mb-2 shadow-xs">
+                                <i class="fa-solid fa-shield-heart"></i> Klinik Erişim Merkezi
+                            </span>
+                            <h1 id="card-main-title" class="text-2xl font-extrabold tracking-tight">Hasta / Doktor Girişi</h1>
+                            <p id="card-main-subtitle" class="text-xs text-[#E4F2EB] mt-1">Kimlik bilgilerin ve şifrenle portal ekranına geç.</p>
+                        </div>
+
+                        <!-- Kart Sağ Rozeti: Kırmızı Kalp + Beyaz Atış -->
+                        <div class="w-13 h-13 p-2.5 rounded-2xl bg-[#F5EFE0] border-2 border-[#E5B88B] flex items-center justify-center shrink-0 shadow-md">
+                            <svg id="card-heart-svg" viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M18 31.5C18 31.5 4.5 22.4 4.5 12.6C4.5 8.2 7.9 5 12 5C14.6 5 16.9 6.3 18 8.3C19.1 6.3 21.4 5 24 5C28.1 5 31.5 8.2 31.5 12.6C31.5 22.4 18 31.5 18 31.5Z" fill="#DC2626" />
+                                <polyline points="8.5,16.5 13.5,16.5 15.8,11.5 18.8,22 21.3,15.5 23.5,16.5 27.5,16.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Alt Canlı Bakır Şerit -->
+                    <div class="absolute bottom-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#C4743B] via-[#E5A96C] to-[#C4743B]"></div>
+                </div>
+
+                <!-- Üst Sekme Seçici -->
+                <div class="px-6 pt-5">
+                    <div class="grid grid-cols-3 gap-1.5 bg-[#E2D6BC] p-1.5 rounded-2xl border border-[#C8B99B]">
+                        <button type="button" id="tab-login" onclick="switchAuthView('login')"
+                                class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition bg-[#234738] text-[#FFFDF7] shadow-sm cursor-pointer">
+                            Giriş Yap
+                        </button>
+                        <button type="button" id="tab-register" onclick="switchAuthView('register')"
+                                class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition text-[#1D352B] hover:bg-[#EFE6D2] cursor-pointer">
+                            Yeni Kayıt
+                        </button>
+                        <button type="button" id="tab-forgot" onclick="switchAuthView('forgot')"
+                                class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition text-[#1D352B] hover:bg-[#EFE6D2] cursor-pointer">
+                            Şifre Yenile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. GİRİŞ YAP FORMU -->
+                <section id="view-login" class="p-8 pt-6 space-y-5">
+                    <form asp-controller="Account" asp-action="Login" method="post" class="space-y-4" autocomplete="off">
+                        @Html.AntiForgeryToken()
+
+                        <div>
+                            <label for="loginTcNo" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">T.C. Kimlik No (Hasta için)</label>
+                            <div class="relative">
+                                <span class="inset-y-0 left-3.5 flex items-center text-[#3A6B56] absolute">
+                                    <i class="fa-regular fa-id-card text-sm"></i>
+                                </span>
+                                <input id="loginTcNo"
+                                       name="TcNo"
+                                       type="text"
+                                       readonly
+                                       onfocus="this.removeAttribute('readonly');"
+                                       autocomplete="one-time-code"
+                                       maxlength="100"
+                                       placeholder="Hasta için 11 haneli T.C. (Doktor için boş bırakılabilir)"
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl pl-10 pr-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] focus:ring-2 focus:ring-[#3A6B56]/25 transition" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="loginFullName" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Ad Soyad</label>
+                            <div class="relative">
+                                <span class="inset-y-0 left-3.5 flex items-center text-[#3A6B56] absolute">
+                                    <i class="fa-regular fa-user text-sm"></i>
+                                </span>
+                                <input id="loginFullName"
+                                       name="FullName"
+                                       type="text"
+                                       autocomplete="off"
+                                       placeholder="Adınız ve soyadınız"
+                                       required
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl pl-10 pr-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] focus:ring-2 focus:ring-[#3A6B56]/25 transition" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="loginPassword" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Şifre</label>
+                            <div class="relative">
+                                <span class="inset-y-0 left-3.5 flex items-center text-[#3A6B56] absolute">
+                                    <i class="fa-solid fa-lock text-sm"></i>
+                                </span>
+                                <input id="loginPassword"
+                                       name="Password"
+                                       type="password"
+                                       readonly
+                                       onfocus="this.removeAttribute('readonly');"
+                                       autocomplete="new-password"
+                                       placeholder="Şifrenizi girin"
+                                       required
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl pl-10 pr-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] focus:ring-2 focus:ring-[#3A6B56]/25 transition" />
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3A6B56] hover:from-[#163026] hover:to-[#2C5242] text-[#FFFDF7] font-extrabold text-sm py-3.5 rounded-xl transition shadow-md shadow-[#1E3F32]/25 cursor-pointer">
+                            Giriş Yap
+                        </button>
+                    </form>
+
+                    <!-- Alt Bağlantılar -->
+                    <div class="pt-4 border-t border-[#D6C7AA] flex items-center justify-between text-xs font-extrabold">
+                        <button type="button"
+                                onclick="switchAuthView('register')"
+                                class="px-3 py-1.5 rounded-lg bg-[#E4D8BE] hover:bg-[#D5C5A3] text-[#1D352B] transition inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-user-plus text-[#B86B35]"></i>
+                            <span>Yeni Kayıt</span>
+                        </button>
+                        <button type="button"
+                                onclick="switchAuthView('forgot')"
+                                class="px-3 py-1.5 rounded-lg bg-[#DCEAE2] hover:bg-[#C7DDD0] text-[#1E3F32] transition inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-key text-[#B86B35]"></i>
+                            <span>Şifremi Unuttum</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 2. YENİ KAYIT FORMU -->
+                <section id="view-register" class="hidden p-8 pt-6 space-y-5">
+                    <form asp-controller="Account" asp-action="Register" method="post" class="space-y-4" autocomplete="off">
+                        @Html.AntiForgeryToken()
+
+                        <div class="bg-[#E5D7B9] p-3.5 rounded-2xl border border-[#C6B38E]">
+                            <label for="regRole" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Hesap Türü (Rol Seçimi)</label>
+                            <select id="regRole"
+                                    name="Role"
+                                    onchange="toggleTcFieldByRole()"
+                                    class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-4 py-2.5 text-sm font-bold text-[#1D352B] focus:outline-none focus:border-[#234738]">
+                                <option value="Patient">Hasta Hesabı</option>
+                                <option value="Doctor">Doktor Hesabı</option>
+                            </select>
+                        </div>
+
+                        <div id="regTcNoContainer">
+                            <label for="regTcNo" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">T.C. Kimlik No</label>
+                            <input id="regTcNo"
+                                   name="TcNo"
+                                   type="text"
+                                   maxlength="11"
+                                   inputmode="numeric"
+                                   pattern="[0-9]{11}"
+                                   placeholder="11 haneli T.C. Kimlik No"
+                                   required
+                                   class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] transition" />
+                        </div>
+
+                        <div>
+                            <label for="regFullName" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Ad Soyad</label>
+                            <input id="regFullName"
+                                   name="FullName"
+                                   type="text"
+                                   placeholder="Adınız ve soyadınız"
+                                   required
+                                   class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] transition" />
+                        </div>
+
+                        <div>
+                            <label for="regContact" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">E-posta Adresi veya Cep Numarası</label>
+                            <input id="regContact"
+                                   name="ContactInfo"
+                                   type="text"
+                                   placeholder="ornek@eposta.com veya 05XX XXX XX XX"
+                                   required
+                                   class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] transition" />
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="regPassword" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Yeni Şifre</label>
+                                <input id="regPassword"
+                                       name="Password"
+                                       type="password"
+                                       minlength="6"
+                                       placeholder="En az 6 karakter"
+                                       required
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] transition" />
+                            </div>
+
+                            <div>
+                                <label for="regConfirmPassword" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Yeni Şifre Tekrar</label>
+                                <input id="regConfirmPassword"
+                                       name="ConfirmPassword"
+                                       type="password"
+                                       minlength="6"
+                                       placeholder="Şifreyi tekrar girin"
+                                       required
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738] transition" />
+                            </div>
+                        </div>
+
+                        <div class="bg-[#DCE9E1] p-4 rounded-2xl border border-[#AFC8B9] space-y-3">
+                            <span class="text-[11px] font-extrabold text-[#1E3F32] uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-shield-halved text-[#B86B35]"></i> Hesap Kurtarma Güvenliği
+                            </span>
+
+                            <div>
+                                <label for="regSecurityQuestion" class="block text-xs font-extrabold text-[#1D352B] mb-1">Güvenlik Sorusu</label>
+                                <select id="regSecurityQuestion"
+                                        name="SecurityQuestion"
+                                        class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-3.5 py-2.5 text-sm text-[#1D352B] focus:outline-none focus:border-[#234738]">
+                                    <option value="İlk evcil hayvanınızın adı nedir?">İlk evcil hayvanınızın adı nedir?</option>
+                                    <option value="En sevdiğiniz çocukluk yemeği nedir?">En sevdiğiniz çocukluk yemeği nedir?</option>
+                                    <option value="Doğduğunuz veya büyüdüğünüz şehir neresidir?">Doğduğunuz veya büyüdüğünüz şehir neresidir?</option>
+                                    <option value="İlkokul öğretmeninizin adı nedir?">İlkokul öğretmeninizin adı nedir?</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="regSecurityAnswer" class="block text-xs font-extrabold text-[#1D352B] mb-1">Güvenlik Sorusu Cevabı</label>
+                                <input id="regSecurityAnswer"
+                                       name="SecurityAnswer"
+                                       type="text"
+                                       placeholder="Cevabınızı yazın"
+                                       required
+                                       class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-4 py-2.5 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:border-[#234738]" />
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3A6B56] hover:from-[#163026] hover:to-[#2C5242] text-[#FFFDF7] font-extrabold text-sm py-3.5 rounded-xl transition shadow-md shadow-[#1E3F32]/25 cursor-pointer">
+                            Kaydı Tamamla
+                        </button>
+                    </form>
+
+                    <div class="pt-4 border-t border-[#D6C7AA] flex items-center justify-between text-xs font-extrabold">
+                        <button type="button"
+                                onclick="switchAuthView('login')"
+                                class="px-3 py-1.5 rounded-lg bg-[#E4D8BE] hover:bg-[#D5C5A3] text-[#1D352B] transition cursor-pointer">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Giriş Ekranına Dön
+                        </button>
+                        <button type="button"
+                                onclick="switchAuthView('forgot')"
+                                class="px-3 py-1.5 rounded-lg bg-[#DCEAE2] hover:bg-[#C7DDD0] text-[#1E3F32] transition cursor-pointer">
+                            Şifremi Unuttum
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 3. ŞİFREMİ UNUTTUM FORMU -->
+                <section id="view-forgot" class="hidden p-8 pt-6 space-y-5">
+                    <form asp-controller="Account" asp-action="SendResetCode" method="post" class="space-y-4" autocomplete="off">
+                        @Html.AntiForgeryToken()
+
+                        <div class="flex items-center gap-2 text-xs font-extrabold text-[#B86B35] uppercase tracking-wider">
+                            <span class="w-5 h-5 rounded-full bg-[#B86B35] text-white flex items-center justify-center text-[10px]">1</span>
+                            <span>Kimlik ve Kod Gönderimi</span>
+                        </div>
+
+                        <div>
+                            <label for="forgotTcNo" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">T.C. Kimlik No (Hasta için)</label>
+                            <input id="forgotTcNo"
+                                   name="TcNo"
+                                   type="text"
+                                   readonly
+                                   onfocus="this.removeAttribute('readonly');"
+                                   autocomplete="one-time-code"
+                                   maxlength="100"
+                                   placeholder="Hasta için 11 haneli T.C. (Doktor için boş bırakılabilir)"
+                                   class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738]" />
+                        </div>
+
+                        <div>
+                            <label for="forgotFullName" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Ad Soyad</label>
+                            <input id="forgotFullName"
+                                   name="FullName"
+                                   type="text"
+                                   autocomplete="off"
+                                   placeholder="Adınız ve soyadınız"
+                                   required
+                                   class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738]" />
+                        </div>
+
+                        <div>
+                            <label for="forgotChannel" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Kod Gönderim Kanalı</label>
+                            <select id="forgotChannel"
+                                    name="Channel"
+                                    class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] focus:outline-none focus:border-[#234738]">
+                                <option value="PhoneOrEmail">Kayıtlı Cep Numarası veya E-posta Adresi</option>
+                                <option value="Phone">Yalnızca Kayıtlı Cep Numarası</option>
+                                <option value="Email">Yalnızca Kayıtlı E-posta Adresi</option>
+                            </select>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-[#B86B35] hover:bg-[#9E5726] text-[#FFFDF7] font-extrabold text-sm py-3 rounded-xl transition shadow-sm cursor-pointer">
+                            Doğrulama Kodu Gönder
+                        </button>
+                    </form>
+
+                    <form asp-controller="Account" asp-action="ResetPassword" method="post" class="pt-5 border-t border-[#D6C7AA] space-y-4" autocomplete="off">
+                        @Html.AntiForgeryToken()
+
+                        <div class="flex items-center gap-2 text-xs font-extrabold text-[#1E3F32] uppercase tracking-wider">
+                            <span class="w-5 h-5 rounded-full bg-[#234738] text-white flex items-center justify-center text-[10px]">2</span>
+                            <span>Kod Doğrulama ve Yeni Şifre</span>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(ViewBag.SecurityQuestion as string))
+                        {
+                            <div class="rounded-xl bg-[#E5D7B9] border border-[#C4743B] px-4 py-3 text-xs font-extrabold text-[#1D352B]">
+                                <i class="fa-solid fa-circle-question text-[#B86B35] mr-1.5"></i>
+                                Güvenlik Sorusu: @ViewBag.SecurityQuestion
+                            </div>
+                        }
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="resetCode" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Doğrulama Kodu</label>
+                                <input id="resetCode"
+                                       name="VerificationCode"
+                                       type="text"
+                                       autocomplete="off"
+                                       maxlength="8"
+                                       placeholder="6 haneli kod"
+                                       required
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738]" />
+                            </div>
+
+                            <div>
+                                <label for="resetSecurityAnswer" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Güvenlik Cevabı</label>
+                                <input id="resetSecurityAnswer"
+                                       name="SecurityAnswer"
+                                       type="text"
+                                       readonly
+                                       onfocus="this.removeAttribute('readonly');"
+                                       autocomplete="one-time-code"
+                                       placeholder="Kayıtlı güvenlik cevabı"
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738]" />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="newPassword" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Yeni Şifre</label>
+                                <input id="newPassword"
+                                       name="NewPassword"
+                                       type="password"
+                                       readonly
+                                       onfocus="this.removeAttribute('readonly');"
+                                       autocomplete="new-password"
+                                       minlength="6"
+                                       placeholder="Yeni şifreniz"
+                                       required
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738]" />
+                            </div>
+
+                            <div>
+                                <label for="confirmNewPassword" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Yeni Şifre Tekrar</label>
+                                <input id="confirmNewPassword"
+                                       name="ConfirmNewPassword"
+                                       type="password"
+                                       readonly
+                                       onfocus="this.removeAttribute('readonly');"
+                                       autocomplete="new-password"
+                                       minlength="6"
+                                       placeholder="Yeni şifre tekrar"
+                                       required
+                                       class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738]" />
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3A6B56] hover:from-[#163026] hover:to-[#2C5242] text-[#FFFDF7] font-extrabold text-sm py-3.5 rounded-xl transition shadow-md shadow-[#1E3F32]/25 cursor-pointer">
+                            Yeni Şifreyi Kaydet
+                        </button>
+                    </form>
+
+                    <div class="pt-4 border-t border-[#D6C7AA] flex items-center justify-between text-xs font-extrabold">
+                        <button type="button"
+                                onclick="switchAuthView('login')"
+                                class="px-3 py-1.5 rounded-lg bg-[#E4D8BE] hover:bg-[#D5C5A3] text-[#1D352B] transition cursor-pointer">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Giriş Ekranına Dön
+                        </button>
+                        <button type="button"
+                                onclick="switchAuthView('register')"
+                                class="px-3 py-1.5 rounded-lg bg-[#DCEAE2] hover:bg-[#C7DDD0] text-[#1E3F32] transition cursor-pointer">
+                            Yeni Kayıt
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="bg-gradient-to-r from-[#1E3F32] via-[#234738] to-[#1E3F32] text-[#F5EFE0] py-4 px-6 text-center text-xs font-semibold border-t-2 border-[#C4743B]">
+        DevHealth • Canlı Butik Dijital Sağlık Platformu
+    </footer>
+
+    <script>
+        function switchAuthView(target) {
+            const views = {
+                login: document.getElementById('view-login'),
+                register: document.getElementById('view-register'),
+                forgot: document.getElementById('view-forgot')
+            };
+
+            const tabs = {
+                login: document.getElementById('tab-login'),
+                register: document.getElementById('tab-register'),
+                forgot: document.getElementById('tab-forgot')
+            };
+
+            const headers = {
+                login: {
+                    title: 'Hasta / Doktor Girişi',
+                    subtitle: 'Kimlik bilgilerin ve şifrenle portal ekranına geç.'
+                },
+                register: {
+                    title: 'Yeni Hesap Oluştur',
+                    subtitle: 'Hasta veya doktor rolünü seçip kaydını tamamla.'
+                },
+                forgot: {
+                    title: 'Şifre Sıfırlama',
+                    subtitle: 'Doğrulama kodu ve güvenlik bilginle yeni şifre belirle.'
+                }
+            };
+
+            Object.keys(views).forEach(function (key) {
+                const isActive = key === target;
+                if (views[key]) {
+                    views[key].classList.toggle('hidden', !isActive);
+                }
+                if (tabs[key]) {
+                    tabs[key].className = isActive
+                        ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition bg-[#234738] text-[#FFFDF7] shadow-sm cursor-pointer'
+                        : 'py-2.5 px-3 rounded-xl text-xs font-extrabold transition text-[#1D352B] hover:bg-[#EFE6D2] cursor-pointer';
+                }
+            });
+
+            if (headers[target]) {
+                document.getElementById('card-main-title').textContent = headers[target].title;
+                document.getElementById('card-main-subtitle').textContent = headers[target].subtitle;
+            }
+
+            if (target === 'register') {
+                toggleTcFieldByRole();
+            }
+        }
+
+        function toggleTcFieldByRole() {
+            const roleSelect = document.getElementById('regRole');
+            const tcContainer = document.getElementById('regTcNoContainer');
+            const tcInput = document.getElementById('regTcNo');
+
+            if (!roleSelect || !tcContainer || !tcInput) return;
+
+            const isDoctor = roleSelect.value === 'Doctor';
+            tcContainer.classList.toggle('hidden', isDoctor);
+
+            if (isDoctor) {
+                tcInput.removeAttribute('required');
+                tcInput.removeAttribute('pattern');
+                tcInput.value = '';
+            } else {
+                tcInput.setAttribute('required', 'required');
+                tcInput.setAttribute('pattern', '[0-9]{11}');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            toggleTcFieldByRole();
+
+            const hasResetQuestion = @(!string.IsNullOrWhiteSpace(ViewBag.SecurityQuestion as string) ? "true" : "false");
+            if (hasResetQuestion) {
+                switchAuthView('forgot');
+            }
+
+            setTimeout(function () {
+                const tcEl = document.getElementById('loginTcNo');
+                const ansEl = document.getElementById('resetSecurityAnswer');
+                if (tcEl && tcEl.value.indexOf('@@') !== -1) tcEl.value = '';
+                if (ansEl && ansEl.value.indexOf('@@') !== -1) ansEl.value = '';
+            }, 50);
+        });
+    </script>
+
+</body>
+</html>

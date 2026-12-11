@@ -1,0 +1,463 @@
+@{
+    ViewData["Title"] = "Hasta Paneli - DevHealth";
+    Layout = null;
+    var patientName = ViewBag.PatientName as string ?? "Hasta";
+    var tcNo = ViewBag.TcNo as string ?? "-";
+    var phoneNumber = ViewBag.PhoneNumber as string ?? "-";
+    var emailAddress = ViewBag.EmailAddress as string ?? "-";
+    var clinics = ViewBag.Clinics as List<DevHealth.Models.Clinic> ?? new List<DevHealth.Models.Clinic>();
+    var doctors = ViewBag.Doctors as List<DevHealth.Models.Doctor> ?? new List<DevHealth.Models.Doctor>();
+    var appointments = ViewBag.Appointments as List<DevHealth.Models.Appointment> ?? new List<DevHealth.Models.Appointment>();
+    var upcomingReminders = ViewBag.UpcomingReminders as List<DevHealth.Models.Appointment> ?? new List<DevHealth.Models.Appointment>();
+    var activeAppointmentCount = ViewBag.ActiveAppointmentCount as int? ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-[#E8DFC8] text-[#1D352B] font-sans antialiased min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+    <!-- Arka Plan Işık Katmanları -->
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-[#3A6B56]/30 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-24 w-[30rem] h-[30rem] rounded-full bg-[#C4743B]/25 blur-3xl"></div>
+    </div>
+
+    <!-- Üst Bar -->
+    <nav class="flex flex-wrap items-center justify-between gap-4 px-6 md:px-10 py-4 bg-gradient-to-r from-[#1E3F32] via-[#234738] to-[#3A6B56] text-[#F5EFE0] border-b-2 border-[#C4743B] sticky top-0 z-20 shadow-md">
+        <a asp-controller="Home" asp-action="Index" class="flex items-center space-x-3.5 group">
+            <div class="w-11 h-11 rounded-2xl bg-[#F5EFE0] border-2 border-[#E5B88B] flex items-center justify-center shadow-md">
+                <svg viewBox="0 0 36 36" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DevHealth Kalp Simgesi">
+                    <path d="M18 31.5C18 31.5 4.5 22.4 4.5 12.6C4.5 8.2 7.9 5 12 5C14.6 5 16.9 6.3 18 8.3C19.1 6.3 21.4 5 24 5C28.1 5 31.5 8.2 31.5 12.6C31.5 22.4 18 31.5 18 31.5Z" fill="#DC2626" />
+                    <polyline points="8.5,16.5 13.5,16.5 15.8,11.5 18.8,22 21.3,15.5 23.5,16.5 27.5,16.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div>
+                <span class="text-lg font-extrabold text-[#FFFDF7] block leading-none">DevHealth</span>
+                <span class="text-[10px] font-bold tracking-[0.2em] text-[#F3C892] uppercase mt-1 block">HASTA PANELİ</span>
+            </div>
+        </a>
+
+        <div class="flex items-center gap-4 text-xs sm:text-sm font-bold">
+            <span class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#163026]/80 border border-[#4E7E69]">
+                <i class="fa-solid fa-user text-[#F3C892]"></i>
+                <span>@patientName</span>
+            </span>
+            <a asp-controller="Account" asp-action="Logout"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F5EFE0] hover:bg-[#E7D8B8] text-[#1D352B] font-extrabold transition">
+                <i class="fa-solid fa-right-from-bracket text-[#C4743B]"></i>
+                <span>Çıkış Yap</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 px-6 md:px-10 py-8 max-w-6xl w-full mx-auto space-y-8">
+
+        @if (TempData["PatientError"] != null)
+        {
+            <div class="bg-[#FADBD4] border border-[#C84B31] text-[#6E1F10] text-xs font-bold rounded-2xl px-4 py-3.5 flex items-center gap-2.5 shadow-sm">
+                <i class="fa-solid fa-circle-exclamation text-[#C84B31] text-sm"></i>
+                <span>@TempData["PatientError"]</span>
+            </div>
+        }
+
+        @if (TempData["PatientSuccess"] != null)
+        {
+            <div class="bg-[#D5EAD9] border border-[#2F6B4F] text-[#173B2B] text-xs font-bold rounded-2xl px-4 py-3.5 flex items-center gap-2.5 shadow-sm">
+                <i class="fa-solid fa-circle-check text-[#2F6B4F] text-sm"></i>
+                <span>@TempData["PatientSuccess"]</span>
+            </div>
+        }
+
+        <!-- Hoş Geldin Kartı -->
+        <section class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-[2rem] shadow-xl overflow-hidden">
+            <div class="bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3E705B] px-7 py-4 text-[#FFFDF7] flex flex-wrap items-center justify-between gap-2 relative">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C4743B] text-[#FFFDF7] text-[11px] font-extrabold uppercase tracking-wider">
+                    <i class="fa-solid fa-heart-pulse"></i> Aktif Hasta Oturumu
+                </span>
+                <span class="text-xs font-semibold text-[#E4F2EB]">T.C.: @tcNo • Tel: @phoneNumber • E-posta: @emailAddress</span>
+                <div class="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-[#C4743B] via-[#E5A96C] to-[#C4743B]"></div>
+            </div>
+
+            <div class="p-7 flex flex-wrap items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-[#1D352B]">Hoş Geldin, @patientName</h1>
+                    <p class="text-sm text-[#43564D]">
+                        Poliklinik ve hekim seçerek yeni randevu oluşturabilir, mevcut randevularını ve reçetelerini takip edebilirsin.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div class="bg-[#DCE9E1] border border-[#AFC8B9] rounded-2xl px-5 py-3">
+                        <span class="text-xl font-extrabold text-[#1E3F32] block">@clinics.Count</span>
+                        <span class="text-[11px] font-bold text-[#355246]">Kayıtlı Klinik</span>
+                    </div>
+                    <div class="bg-[#E5D7B9] border border-[#C6B38E] rounded-2xl px-5 py-3">
+                        <span class="text-xl font-extrabold text-[#7A491E] block">@activeAppointmentCount</span>
+                        <span class="text-[11px] font-bold text-[#5C492C]">Aktif Randevu</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1 Gün Kala Randevu Hatırlatma ve İptal Bildirimi -->
+        @if (upcomingReminders.Count > 0)
+        {
+            <section class="bg-[#FFF8E7] border-2 border-[#C4743B] rounded-[2rem] p-6 shadow-lg space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-9 h-9 rounded-xl bg-[#C4743B] text-[#FFFDF7] flex items-center justify-center">
+                            <i class="fa-solid fa-bell text-sm"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-[#1D352B]">1 Gün Kala Randevu Hatırlatması</h2>
+                            <p class="text-xs text-[#485C52]">
+                                Kayıtlı e-posta (<strong>@emailAddress</strong>) ve telefon (<strong>@phoneNumber</strong>) bilginize yaklaşan randevularınız için hatırlatma bildirimi oluşturuldu. Gidemeyeceğiniz randevuyu buradan iptal edebilirsiniz.
+                            </p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-[#FADBD4] border border-[#C84B31] text-[#6E1F10] text-[11px] font-extrabold">
+                        @upcomingReminders.Count Yaklaşan Randevu
+                    </span>
+                </div>
+
+                <div class="space-y-3">
+                    @foreach (var rem in upcomingReminders)
+                    {
+                        var remDocName = (rem.Doctor?.User?.FullName ?? "Hekim").Trim();
+                        var remDocTitle = (rem.Doctor?.Title ?? "Dr.").Trim();
+                        var remDisplayDoc = remDocName.StartsWith(remDocTitle, StringComparison.OrdinalIgnoreCase)
+                            ? remDocName
+                            : $"{remDocTitle} {remDocName}".Trim();
+                        var remClinicName = rem.Clinic?.Name ?? rem.Doctor?.Clinic?.Name ?? "Poliklinik";
+
+                        <div class="bg-[#FAF6EC] border border-[#D6C7AA] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div class="space-y-0.5">
+                                <p class="text-xs sm:text-sm font-extrabold text-[#1D352B]">
+                                    @remClinicName • @remDisplayDoc
+                                </p>
+                                <p class="text-xs text-[#485C52]">
+                                    Randevu Zamanı: <strong>@rem.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</strong> • Gelemeyecekseniz erken iptal edin.
+                                </p>
+                            </div>
+
+                            <form asp-controller="Patient" asp-action="CancelAppointment" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="appointmentId" value="@rem.Id" />
+                                <button type="submit"
+                                        class="px-3.5 py-2 rounded-xl bg-[#FADBD4] hover:bg-[#F4C4B9] border border-[#C84B31] text-[#6E1F10] text-xs font-extrabold transition cursor-pointer">
+                                    <i class="fa-solid fa-xmark mr-1"></i> Randevuyu İptal Et
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        <!-- Yeni Randevu Oluşturma Formu -->
+        <section class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-[2rem] p-7 shadow-lg space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#D6C7AA] pb-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-[#1D352B] flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-plus text-[#C4743B]"></i>
+                        <span>Yeni Randevu Oluştur</span>
+                    </h2>
+                    <p class="text-xs text-[#485C52] mt-0.5">Poliklinik ara ve seç, hekim ve uygun tarih/saati belirleyerek randevu kaydını tamamla.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[11px] font-extrabold">Anlık Kayıt</span>
+            </div>
+
+            @if (clinics.Count == 0)
+            {
+                <div class="bg-[#EFE7D4] border border-[#B9A886] rounded-2xl p-4 text-xs font-bold text-[#485C52]">
+                    Randevu oluşturabilmek için sistemde en az bir klinik kaydı bulunmalıdır.
+                </div>
+            }
+            else
+            {
+                <form asp-controller="Patient" asp-action="CreateAppointment" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @Html.AntiForgeryToken()
+
+                    <div class="space-y-2">
+                        <label for="clinicSearchInput" class="block text-xs font-extrabold text-[#1D352B]">Poliklinik Ara ve Seç</label>
+                        <div class="relative">
+                            <span class="inset-y-0 left-3.5 flex items-center text-[#3A6B56] absolute pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </span>
+                            <input id="clinicSearchInput"
+                                   type="text"
+                                   oninput="filterClinicsAndDoctors()"
+                                   placeholder="Poliklinik ara (örn: Kardiyoloji, Göz, KBB, Dahiliye...)"
+                                   class="w-full bg-[#EFE7D4] border border-[#B9A886] rounded-xl pl-9 pr-4 py-2.5 text-xs sm:text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:bg-[#FAF6EC] focus:border-[#234738]" />
+                        </div>
+
+                        <select id="appointmentClinicId"
+                                name="clinicId"
+                                onchange="filterDoctorsByClinic()"
+                                required
+                                class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-4 py-3 text-sm font-bold text-[#1D352B] focus:outline-none focus:border-[#234738]">
+                            @foreach (var clinic in clinics)
+                            {
+                                <option value="@clinic.Id">@clinic.Name</option>
+                            }
+                        </select>
+                        <p id="noClinicMatchText" class="hidden text-[11px] font-bold text-[#C84B31]">Aramanızla eşleşen poliklinik bulunamadı.</p>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="appointmentDoctorId" class="block text-xs font-extrabold text-[#1D352B]">Hekim Seçimi</label>
+                        <div class="bg-[#EFE7D4]/80 border border-[#D6C7AA] rounded-xl px-3.5 py-2.5 text-xs text-[#485C52]">
+                            Seçilen polikliniğe kayıtlı hekimler aşağıda listelenir.
+                        </div>
+                        <select id="appointmentDoctorId"
+                                name="doctorId"
+                                required
+                                class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] focus:outline-none focus:border-[#234738]">
+                            @foreach (var doc in doctors)
+                            {
+                                var docFullName = (doc.User?.FullName ?? "Hekim").Trim();
+                                var docTitle = (doc.Title ?? "Dr.").Trim();
+                                var displayDoc = docFullName.StartsWith(docTitle, StringComparison.OrdinalIgnoreCase)
+                                    ? docFullName
+                                    : $"{docTitle} {docFullName}".Trim();
+                                <option value="@doc.Id" data-clinic-id="@doc.ClinicId">@displayDoc (@(doc.Clinic?.Name ?? "Poliklinik"))</option>
+                            }
+                        </select>
+                        <p id="noDoctorForClinicText" class="text-[11px] font-bold text-[#B86B35] @(doctors.Count == 0 ? "" : "hidden")">
+                            Seçili poliklinikte henüz kayıtlı hekim bulunmuyor; başka bir poliklinik seçebilir veya doktor kaydı ekleyebilirsiniz.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label for="appointmentDate" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Randevu Tarihi ve Saati</label>
+                        <input id="appointmentDate"
+                               name="appointmentDate"
+                               type="datetime-local"
+                               value="@DateTime.Now.AddDays(1).ToString("yyyy-MM-ddTHH:00")"
+                               min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+                               required
+                               class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] focus:outline-none focus:border-[#234738]" />
+                    </div>
+
+                    <div>
+                        <label for="appointmentNotes" class="block text-xs font-extrabold text-[#1D352B] mb-1.5">Şikayet / Ön Bilgi (İsteğe Bağlı)</label>
+                        <input id="appointmentNotes"
+                               name="notes"
+                               type="text"
+                               maxlength="300"
+                               placeholder="Örn: Genel kontrol, baş ağrısı, tahlil sonucu..."
+                               class="w-full bg-[#FAF6EC] border border-[#B9A886] rounded-xl px-4 py-3 text-sm text-[#1D352B] placeholder:text-[#6D6557] focus:outline-none focus:border-[#234738]" />
+                    </div>
+
+                    <div class="md:col-span-2 flex justify-end pt-1">
+                        <button type="submit"
+                                class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3A6B56] hover:from-[#163026] hover:to-[#2C5242] text-[#FFFDF7] text-xs sm:text-sm font-extrabold transition shadow-md cursor-pointer">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Randevuyu Onayla ve Kaydet</span>
+                        </button>
+                    </div>
+                </form>
+            }
+        </section>
+
+        <!-- Randevularım ve Reçetelerim -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-extrabold text-[#1D352B]">Randevularım ve Reçetelerim</h2>
+                <span class="text-xs font-bold text-[#485C52]">Toplam: @appointments.Count kayıt</span>
+            </div>
+
+            @if (appointments.Count == 0)
+            {
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 text-sm text-[#43564D]">
+                    Henüz oluşturulmuş bir randevun bulunmuyor. Yukarıdaki formdan ilk randevunu oluşturabilirsin.
+                </div>
+            }
+            else
+            {
+                <div class="space-y-4">
+                    @foreach (var item in appointments)
+                    {
+                        var docName = (item.Doctor?.User?.FullName ?? "Hekim").Trim();
+                        var docTitle = (item.Doctor?.Title ?? "Dr.").Trim();
+                        var displayDocName = docName.StartsWith(docTitle, StringComparison.OrdinalIgnoreCase)
+                            ? docName
+                            : $"{docTitle} {docName}".Trim();
+                        var itemClinicName = item.Clinic?.Name ?? item.Doctor?.Clinic?.Name ?? "Poliklinik";
+
+                        var badgeClass = item.Status switch
+                        {
+                            "Onaylandı" => "bg-[#DCE9E1] text-[#1E3F32] border-[#AFC8B9]",
+                            "Tamamlandı" => "bg-[#D5EAD9] text-[#173B2B] border-[#2F6B4F]",
+                            "İptal Edildi" => "bg-[#FADBD4] text-[#6E1F10] border-[#C84B31]",
+                            _ => "bg-[#E5D7B9] text-[#7A491E] border-[#C6B38E]"
+                        };
+
+                        <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-base font-extrabold text-[#1D352B]">@itemClinicName</span>
+                                        <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold @badgeClass">@item.Status</span>
+                                    </div>
+                                    <p class="text-xs font-bold text-[#485C52]">
+                                        <i class="fa-solid fa-user-doctor text-[#C4743B] mr-1"></i> @displayDocName
+                                        <span class="mx-2 opacity-50">•</span>
+                                        <i class="fa-regular fa-clock text-[#234738] mr-1"></i> @item.AppointmentDate.ToString("dd.MM.yyyy HH:mm")
+                                    </p>
+                                    @if (!string.IsNullOrWhiteSpace(item.Notes))
+                                    {
+                                        <p class="text-xs text-[#355246] bg-[#EFE7D4] border border-[#D6C7AA] rounded-xl px-3 py-1.5 mt-1">
+                                            <strong>Şikayet / Ön Bilgi:</strong> @item.Notes
+                                        </p>
+                                    }
+                                </div>
+
+                                @if (item.Status == "Beklemede" || item.Status == "Onaylandı")
+                                {
+                                    <form asp-controller="Patient" asp-action="CancelAppointment" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="appointmentId" value="@item.Id" />
+                                        <button type="submit"
+                                                class="px-3.5 py-2 rounded-xl bg-[#FADBD4] hover:bg-[#F4C4B9] border border-[#C84B31] text-[#6E1F10] text-xs font-extrabold transition cursor-pointer">
+                                            <i class="fa-solid fa-xmark mr-1"></i> Randevuyu İptal Et
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+
+                            @if (item.Prescription != null)
+                            {
+                                <div class="bg-[#DCE9E1] border border-[#AFC8B9] rounded-2xl p-4 space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-extrabold text-[#1E3F32] uppercase tracking-wider">
+                                            <i class="fa-solid fa-file-prescription text-[#B86B35] mr-1"></i> Hekim Reçetesi
+                                        </span>
+                                        <span class="text-[11px] font-semibold text-[#355246]">@item.Prescription.IssuedDate.ToString("dd.MM.yyyy HH:mm")</span>
+                                    </div>
+                                    <p class="text-xs text-[#1D352B]"><strong>Tanı:</strong> @item.Prescription.Diagnosis</p>
+                                    <p class="text-xs text-[#1D352B]"><strong>İlaçlar ve Dozaj:</strong> @item.Prescription.Medicines</p>
+                                    @if (!string.IsNullOrWhiteSpace(item.Prescription.Notes))
+                                    {
+                                        <p class="text-xs text-[#1D352B]"><strong>Hekim Notu:</strong> @item.Prescription.Notes</p>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <!-- Veritabanındaki Klinikler -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-extrabold text-[#1D352B]">Klinik Listesi</h2>
+            @if (clinics.Count == 0)
+            {
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 text-sm text-[#43564D]">
+                    Veritabanında henüz klinik kaydı bulunmuyor. İstersen bir sonraki adımda varsayılan klinikleri otomatik ekleyebiliriz.
+                </div>
+            }
+            else
+            {
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach (var clinic in clinics)
+                    {
+                        <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-5 shadow-md space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-extrabold text-[#1D352B]">@clinic.Name</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Açık</span>
+                            </div>
+                            <p class="text-xs text-[#485C52]">@clinic.Description</p>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+    </main>
+
+    <footer class="bg-gradient-to-r from-[#1E3F32] via-[#234738] to-[#1E3F32] text-[#F5EFE0] py-3.5 px-6 text-center text-xs font-semibold border-t-2 border-[#C4743B]">
+        DevHealth • Hasta Portalı
+    </footer>
+
+    <script>
+        function filterClinicsAndDoctors() {
+            const searchInput = document.getElementById('clinicSearchInput');
+            const clinicSelect = document.getElementById('appointmentClinicId');
+            const noClinicMatchText = document.getElementById('noClinicMatchText');
+            if (!clinicSelect) return;
+
+            const query = (searchInput ? searchInput.value : '').trim().toLocaleLowerCase('tr');
+            let firstMatchingOption = null;
+            let matchCount = 0;
+
+            Array.from(clinicSelect.options).forEach(option => {
+                const text = (option.textContent || '').trim().toLocaleLowerCase('tr');
+                const matches = !query || text.includes(query);
+                option.hidden = !matches;
+                if (matches) {
+                    matchCount++;
+                    if (!firstMatchingOption) {
+                        firstMatchingOption = option;
+                    }
+                }
+            });
+
+            if (noClinicMatchText) {
+                noClinicMatchText.classList.toggle('hidden', matchCount > 0);
+            }
+
+            if (firstMatchingOption) {
+                clinicSelect.value = firstMatchingOption.value;
+            }
+
+            filterDoctorsByClinic();
+        }
+
+        function filterDoctorsByClinic() {
+            const clinicSelect = document.getElementById('appointmentClinicId');
+            const doctorSelect = document.getElementById('appointmentDoctorId');
+            const noDoctorText = document.getElementById('noDoctorForClinicText');
+            if (!clinicSelect || !doctorSelect) return;
+
+            const selectedClinicId = clinicSelect.value;
+            let firstVisibleOption = null;
+            let visibleCount = 0;
+
+            Array.from(doctorSelect.options).forEach(option => {
+                const matches = option.getAttribute('data-clinic-id') === selectedClinicId;
+                option.hidden = !matches;
+                if (matches) {
+                    visibleCount++;
+                    if (!firstVisibleOption) {
+                        firstVisibleOption = option;
+                    }
+                }
+            });
+
+            if (firstVisibleOption) {
+                doctorSelect.value = firstVisibleOption.value;
+            } else {
+                doctorSelect.value = '';
+            }
+
+            if (noDoctorText) {
+                noDoctorText.classList.toggle('hidden', visibleCount > 0);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            filterClinicsAndDoctors();
+        });
+    </script>
+
+</body>
+</html>

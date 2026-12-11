@@ -1,0 +1,97 @@
+@{
+    ViewData["Title"] = "Giriş Yap - DevHealth";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <nav class="flex items-center justify-between px-8 py-4 bg-white border-b border-emerald-100 shadow-sm">
+        <a href="/" class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-md shadow-emerald-200">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <span class="text-2xl font-extrabold tracking-tight text-emerald-950">DevHealth</span>
+        </a>
+        <a href="/" class="text-sm font-semibold text-emerald-600 hover:text-emerald-700">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Ana Sayfaya Dön
+        </a>
+    </nav>
+
+    <!-- Form Kartı -->
+    <main class="flex-1 flex items-center justify-center p-6">
+        <div class="bg-white border border-emerald-100 rounded-3xl p-8 shadow-xl shadow-emerald-100/60 max-w-md w-full space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl mx-auto font-bold">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">DevHealth Portalı</h2>
+                <p class="text-slate-500 text-xs">Hasta veya Doktor hesabınızla giriş yapın</p>
+            </div>
+
+            <form class="space-y-4" autocomplete="off">
+                <div>
+                    <label for="IdentityInput" class="text-xs font-bold text-slate-600 block mb-1">E-Posta Adresi veya T.C. No</label>
+                    <input id="IdentityInput"
+                           name="IdentityInput"
+                           type="text"
+                           readonly
+                           onfocus="this.removeAttribute('readonly');"
+                           autocomplete="one-time-code"
+                           autocapitalize="off"
+                           spellcheck="false"
+                           placeholder="Orn: 12345678901 veya hasta@mail.com"
+                           class="w-full bg-slate-50 border border-slate-200 text-sm p-3 rounded-xl focus:outline-none focus:border-emerald-500 font-medium" />
+                </div>
+                <div>
+                    <label for="PasswordInput" class="text-xs font-bold text-slate-600 block mb-1">Şifre</label>
+                    <input id="PasswordInput"
+                           name="PasswordInput"
+                           type="password"
+                           readonly
+                           onfocus="this.removeAttribute('readonly');"
+                           autocomplete="new-password"
+                           placeholder="••••••••"
+                           class="w-full bg-slate-50 border border-slate-200 text-sm p-3 rounded-xl focus:outline-none focus:border-emerald-500 font-medium" />
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <span class="text-slate-600 font-medium">Beni Hatırla</span>
+                    </label>
+                    <a href="#" class="text-emerald-600 hover:underline font-semibold">Şifremi Unuttum</a>
+                </div>
+                <button type="button" onclick="alert('Sisteme giriş simüle edildi. Hoş geldiniz!')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl transition shadow-md shadow-emerald-200 text-sm">
+                    Sisteme Giriş Yap
+                </button>
+            </form>
+
+            <div class="border-t border-slate-100 pt-4 text-center">
+                <p class="text-xs text-slate-500">Hesabınız yok mu? <a href="#" class="text-emerald-600 font-bold hover:underline">Hemen Kayıt Olun</a></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-emerald-100 py-4 text-center text-xs text-slate-400">
+        DevHealth Sağlık Yönetim Sistemi &copy; 2026
+    </footer>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", function () {
+            const idEl = document.getElementById("IdentityInput");
+            const pwEl = document.getElementById("PasswordInput");
+            if (idEl && idEl.value.includes("@@")) idEl.value = "";
+            if (pwEl && !pwEl.dataset.touched) pwEl.value = "";
+        });
+    </script>
+</body>
+</html>

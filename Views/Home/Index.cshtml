@@ -1,0 +1,305 @@
+﻿@{
+    ViewData["Title"] = "DevHealth - Dijital Klinik ve Randevu Platformu";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-[#E8DFC8] text-[#1D352B] font-sans antialiased min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+    <!-- Canlı Renkli Arka Plan Katmanları -->
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-24 -left-24 w-[30rem] h-[30rem] rounded-full bg-[#3A6B56]/30 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-24 w-[32rem] h-[32rem] rounded-full bg-[#C4743B]/25 blur-3xl"></div>
+        <div class="absolute -bottom-28 left-1/4 w-[34rem] h-[34rem] rounded-full bg-[#234738]/25 blur-3xl"></div>
+    </div>
+
+    <!-- Üst Menü (Canlı Adaçayı / Orman Tonu) -->
+    <nav class="flex flex-wrap items-center justify-between gap-4 px-6 md:px-12 py-4 bg-gradient-to-r from-[#1E3F32] via-[#234738] to-[#3A6B56] text-[#F5EFE0] border-b-2 border-[#C4743B] sticky top-0 z-20 shadow-md">
+        <a asp-controller="Home" asp-action="Index" class="flex items-center space-x-3.5 group">
+            <!-- Kırmızı Kalp + Beyaz Kalp Atışı Simgesi -->
+            <div class="w-12 h-12 rounded-2xl bg-[#F5EFE0] border-2 border-[#E5B88B] flex items-center justify-center shadow-md group-hover:scale-105 transition">
+                <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DevHealth Kalp Simgesi">
+                    <path d="M18 31.5C18 31.5 4.5 22.4 4.5 12.6C4.5 8.2 7.9 5 12 5C14.6 5 16.9 6.3 18 8.3C19.1 6.3 21.4 5 24 5C28.1 5 31.5 8.2 31.5 12.6C31.5 22.4 18 31.5 18 31.5Z" fill="#DC2626" />
+                    <polyline points="8.5,16.5 13.5,16.5 15.8,11.5 18.8,22 21.3,15.5 23.5,16.5 27.5,16.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div>
+                <span class="text-xl font-extrabold text-[#FFFDF7] block leading-none tracking-tight">DevHealth</span>
+                <span class="text-[10px] font-bold tracking-[0.2em] text-[#F3C892] uppercase mt-1 block">DİJİTAL KLİNİK PORTALI</span>
+            </div>
+        </a>
+
+        <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-bold">
+            <a href="#klinikler" class="text-[#E4F2EB] hover:text-[#F3C892] transition">Klinikler</a>
+            <a href="#ozellikler" class="text-[#E4F2EB] hover:text-[#F3C892] transition">Hizmetler</a>
+            <a asp-controller="Account" asp-action="Login"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5EFE0] hover:bg-[#E7D8B8] text-[#1D352B] font-extrabold transition shadow-sm">
+                <i class="fa-solid fa-right-to-bracket text-[#C4743B]"></i>
+                <span>Hasta / Doktor Girişi</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 px-6 md:px-12 py-10 max-w-6xl w-full mx-auto space-y-12">
+
+        <!-- Hero / Karşılama Kartı -->
+        <section class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-[2rem] shadow-2xl shadow-[#1D352B]/20 overflow-hidden">
+            <div class="bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3E705B] px-8 py-5 text-[#FFFDF7] flex flex-wrap items-center justify-between gap-3 relative">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C4743B] text-[#FFFDF7] text-[11px] font-extrabold tracking-wider uppercase shadow-xs">
+                    <i class="fa-solid fa-shield-heart"></i> Dijital Sağlık ve Randevu Sistemi
+                </span>
+                <span class="text-xs font-semibold text-[#E4F2EB]">
+                    <i class="fa-solid fa-clock mr-1 text-[#F3C892]"></i> Hızlı Randevu • Güvenli Klinik Kaydı
+                </span>
+                <div class="absolute bottom-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#C4743B] via-[#E5A96C] to-[#C4743B]"></div>
+            </div>
+
+            <div class="p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-[#1D352B] leading-tight tracking-tight">
+                        Sağlık Randevularını ve Klinik Süreçlerini Tek Noktadan Yönetin
+                    </h1>
+                    <p class="text-sm md:text-base text-[#3D5248] leading-relaxed">
+                        DevHealth ile hastalar kolayca klinik seçip randevu oluşturabilir, doktorlar ise randevu akışını ve reçete/muayene süreçlerini düzenli şekilde takip edebilir.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                        <a asp-controller="Account" asp-action="Login"
+                           class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#1E3F32] via-[#2D5947] to-[#3A6B56] hover:from-[#163026] hover:to-[#2C5242] text-[#FFFDF7] font-extrabold text-sm transition shadow-md shadow-[#1E3F32]/25">
+                            <i class="fa-solid fa-user-check"></i>
+                            <span>Hemen Giriş Yap</span>
+                        </a>
+                        <a href="#klinikler"
+                           class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#E4D8BE] hover:bg-[#D5C5A3] border border-[#B9A886] text-[#1D352B] font-extrabold text-sm transition">
+                            <i class="fa-solid fa-stethoscope text-[#B86B35]"></i>
+                            <span>Klinikleri İncele</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Sağ Özet Kartı -->
+                <div class="lg:col-span-5 bg-[#EFE7D4] border border-[#C6B38E] rounded-3xl p-6 space-y-4 shadow-inner">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-[#F5EFE0] border-2 border-[#E5B88B] flex items-center justify-center shrink-0 shadow-sm">
+                            <svg viewBox="0 0 36 36" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M18 31.5C18 31.5 4.5 22.4 4.5 12.6C4.5 8.2 7.9 5 12 5C14.6 5 16.9 6.3 18 8.3C19.1 6.3 21.4 5 24 5C28.1 5 31.5 8.2 31.5 12.6C31.5 22.4 18 31.5 18 31.5Z" fill="#DC2626" />
+                                <polyline points="8.5,16.5 13.5,16.5 15.8,11.5 18.8,22 21.3,15.5 23.5,16.5 27.5,16.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#1D352B]">Çift Rollü Klinik Yapısı</h2>
+                            <p class="text-xs text-[#54645C]">Hasta ve Doktor panelleri ayrı yetkilendirme ile çalışır.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="bg-[#DCE9E1] border border-[#AFC8B9] rounded-2xl p-3.5">
+                            <span class="text-xs font-extrabold text-[#1E3F32] block">Hasta Paneli</span>
+                            <span class="text-[11px] text-[#355246] mt-0.5 block">Klinik seçimi, randevu alma ve reçete takibi.</span>
+                        </div>
+                        <div class="bg-[#E5D7B9] border border-[#C6B38E] rounded-2xl p-3.5">
+                            <span class="text-xs font-extrabold text-[#1D352B] block">Doktor Paneli</span>
+                            <span class="text-[11px] text-[#5C492C] mt-0.5 block">Randevu listesi, hasta kaydı ve reçete yazımı.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hizmet / Özellik Kartları -->
+        <section id="ozellikler" class="space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#B86B35]">Platform Özellikleri</span>
+                    <h2 class="text-2xl font-extrabold text-[#1D352B]">Nasıl Çalışır?</h2>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-lg shadow-[#1D352B]/10 space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-[#234738] text-[#FFFDF7] flex items-center justify-center text-base shadow-sm">
+                        <i class="fa-solid fa-id-card"></i>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#1D352B]">1. Kimlik ve Rol Girişi</h3>
+                    <p class="text-xs text-[#43564D] leading-relaxed">
+                        T.C. Kimlik No, Ad Soyad ve şifrenle giriş yap; kayıtlı rolüne göre doğrudan ilgili klinik ekranına geç.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-lg shadow-[#1D352B]/10 space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-[#B86B35] text-[#FFFDF7] flex items-center justify-center text-base shadow-sm">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#1D352B]">2. Klinik ve Randevu Yönetimi</h3>
+                    <p class="text-xs text-[#43564D] leading-relaxed">
+                        Uygun poliklinik ve doktorları inceleyerek randevularını kolayca planla ve güncel durumunu görüntüle.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-lg shadow-[#1D352B]/10 space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-[#3A6B56] text-[#FFFDF7] flex items-center justify-center text-base shadow-sm">
+                        <i class="fa-solid fa-file-prescription"></i>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#1D352B]">3. Reçete ve Geçmiş Kayıtları</h3>
+                    <p class="text-xs text-[#43564D] leading-relaxed">
+                        Muayene notlarını ve reçete bilgilerini düzenli, okunaklı ve güvenli şekilde tek yerde sakla.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Klinikler Bölümü -->
+        <section id="klinikler" class="space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#B86B35]">Poliklinikler</span>
+                    <h2 class="text-2xl font-extrabold text-[#1D352B]">Kliniklerimiz</h2>
+                </div>
+                <a asp-controller="Account" asp-action="Login"
+                   class="text-xs font-extrabold text-[#1E3F32] hover:text-[#B86B35] transition inline-flex items-center gap-1.5">
+                    <span>Randevu Almak İçin Giriş Yap</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Dahiliye (İç Hastalıkları)</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Aktif</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Genel sağlık kontrolleri, metabolik değerlendirme ve kronik rahatsızlık takibi.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Kardiyoloji</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#E5D7B9] text-[#7A491E] text-[10px] font-extrabold">Kalp &amp; Damar</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Kalp sağlığı muayeneleri, ritim ve tansiyon değerlendirmeleri ile koruyucu takip.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Göz Hastalıkları</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Aktif</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Görme keskinliği testleri, rutin göz muayeneleri ve klinik takip süreçleri.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Nöroloji</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Aktif</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Baş ağrısı, sinir sistemi değerlendirmeleri, denge ve nörolojik muayene süreçleri.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Göğüs Hastalıkları</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#E5D7B9] text-[#7A491E] text-[10px] font-extrabold">Solunum</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Solunum fonksiyon takibi, alerjik yakınmalar, öksürük ve akciğer sağlığı muayeneleri.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Cildiye (Dermatoloji)</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Aktif</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Cilt, saç ve tırnak sağlığı değerlendirmeleri, leke takibi ve dermatolojik danışmanlık.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Çocuk Sağlığı ve Hastalıkları</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#E5D7B9] text-[#7A491E] text-[10px] font-extrabold">Pediatri</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Çocukların büyüme-gelişme takibi, rutin kontrolleri ve çocukluk çağı sağlık hizmetleri.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Psikiyatri</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Aktif</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Ruh sağlığı değerlendirmeleri, uyku ve stres yönetimi ile düzenli klinik görüşmeler.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Fiziksel Tıp ve Rehabilitasyon</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#E5D7B9] text-[#7A491E] text-[10px] font-extrabold">FTR</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Kas-iskelet sistemi değerlendirmeleri, eklem hareketliliği ve rehabilitasyon planlaması.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Enfeksiyon Hastalıkları</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Aktif</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Bulaşıcı ve ateşli hastalıkların tanı, tedavi ve klinik izlem süreçleri.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Acil Tıp</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#FADBD4] text-[#8F2A1A] text-[10px] font-extrabold">Öncelikli</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Ani gelişen sağlık sorunlarında hızlı ilk değerlendirme, müdahale ve yönlendirme.
+                    </p>
+                </div>
+
+                <div class="bg-[#F5EFE0] border-2 border-[#C8B99B] rounded-3xl p-6 shadow-md space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-[#1D352B]">Aile Hekimliği</span>
+                        <span class="px-2.5 py-1 rounded-full bg-[#DCE9E1] text-[#1E3F32] text-[10px] font-extrabold">Aktif</span>
+                    </div>
+                    <p class="text-xs text-[#485C52] leading-relaxed">
+                        Bütüncül birinci basamak sağlık danışmanlığı, koruyucu hekimlik ve düzenli takip.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="bg-gradient-to-r from-[#1E3F32] via-[#234738] to-[#1E3F32] text-[#F5EFE0] py-4 px-6 text-center text-xs font-semibold border-t-2 border-[#C4743B]">
+        DevHealth • Canlı Butik Dijital Sağlık Platformu
+    </footer>
+
+</body>
+</html>
